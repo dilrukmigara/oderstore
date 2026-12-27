@@ -1,5 +1,6 @@
 "use client";
 
+import ImportStock from "./ImportStock";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -162,6 +163,8 @@ export default function AdminProductsPage() {
           <Plus className="h-4 w-4 mr-2" /> Add Product
         </Button>
       </div>
+
+      <ImportStock categories={categories} refresh={loadData} />
 
       {/* Search */}
       <form
