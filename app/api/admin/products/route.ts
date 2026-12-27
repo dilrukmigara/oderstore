@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 
 const productSchema = z.object({
+  importCode: z.string().regex(/^\d{1,16}$/).optional(),
   name: z.string().min(1),
   description: z.string().optional(),
   price: z.number().positive(),
@@ -49,12 +50,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
     }
 
-    const { stock, ...rest } = parsed.data;
+    const { stock, importCode, ...rest } = parsed.data;
     const stockStatus =
       stock === 0 ? "OUT_OF_STOCK" : stock <= 5 ? "LOW_STOCK" : "IN_STOCK";
 
     const product = await prisma.product.create({
-      data: { ...rest, stock, stockStatus },
+      data: { ...rest, stock, stockStatus, ...(importCode ? { id: `stock-${importCode}` } : {}) },
       include: { category: true },
     });
 
